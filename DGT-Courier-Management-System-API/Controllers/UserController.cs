@@ -1,7 +1,7 @@
 ﻿using DGT_Courier_Management_System_API.Models;
+using DGT_Courier_Management_System_API.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using System.Data.SqlClient;
 
 namespace DGT_Courier_Management_System_API.Controllers
 {
@@ -9,60 +9,32 @@ namespace DGT_Courier_Management_System_API.Controllers
     [Route("api/[controller]")]
     public class UserController : ControllerBase
     {
-        private readonly DatabaseHelper _dbHelper;
+        private readonly UserService _userService;
 
-        public UserController(DatabaseHelper dbHelper)
+      
+        public UserController(UserService userService)
         {
-            _dbHelper = dbHelper;
+            _userService = userService;
         }
 
+        // Register API
         [HttpPost("register")]
         public IActionResult Register(User user)
         {
-            using (var connection = _dbHelper.GetConnection())
-            {
-                connection.Open();
-                var query = "INSERT INTO Users (Name, Email, Password, Role) VALUES (@Name, @Email, @Password, @Role)";
-                using (var command = new SqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@Name", user.Name);
-                    command.Parameters.AddWithValue("@Email", user.Email);
-                    command.Parameters.AddWithValue("@Password", user.Password);
-                    command.Parameters.AddWithValue("@Role", user.Role);
-
-                    command.ExecuteNonQuery();
-                }
-            }
-
-            return Ok("User Registered Successfully");
+            var result = _userService.Register(user);
+            return Ok(result);
         }
 
+        // Login API
         [HttpPost("login")]
         public IActionResult Login(UserLoginDto loginDto)
         {
-            using (var connection = _dbHelper.GetConnection())
+            var result = _userService.Login(loginDto);
+            if (result == "Login Successful")
             {
-                connection.Open();
-                var query = "SELECT * FROM Users WHERE Email = @Email AND Password = @Password";
-                using (var command = new SqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue("@Email", loginDto.Email);
-                    command.Parameters.AddWithValue("@Password", loginDto.Password);
-
-                    using (var reader = command.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            return Ok("Login Successful");
-                        }
-                        else
-                        {
-                            return Unauthorized("Invalid Credentials");
-                        }
-                    }
-                }
+                return Ok(result);
             }
+            return Unauthorized(result);
         }
     }
-
 }
