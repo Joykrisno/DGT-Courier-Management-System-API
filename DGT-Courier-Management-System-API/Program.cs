@@ -1,4 +1,9 @@
+using DGT_Courier_Management_System_API.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddScoped<UserService>(); // Service registration
+builder.Services.AddScoped<ParcelService>();
 
 // Add services to the container.
 builder.Services.AddSingleton<DatabaseHelper>();
