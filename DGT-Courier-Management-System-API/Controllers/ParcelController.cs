@@ -22,19 +22,5 @@ namespace DGT_Courier_Management_System_API.Controllers
             var result = _parcelService.AddParcel(parcel);
             return Ok(result); 
         }
-
-        [HttpGet("{id}")]
-        public IActionResult GetParcel(int id)
-        {
-            var parcel = _parcelService.GetParcel(id);
-            if (parcel != null)
-            {
-                return Ok(parcel);
-            }
-            else
-            {
-                return NotFound("Parcel Not Found");
-            }
-        }
     }
 }
